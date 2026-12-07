@@ -11,37 +11,6 @@
 
 /** @type {Record<string, { name?: string, summary?: string, cover?: string, coverWebp?: string, rootId?: string, tier?: 'free' | 'paid', settings?: Array<{ key: string, label: string, type: 'boolean' | 'text' | 'number' | 'select', defaultValue: string | number | boolean, options?: Array<{ label: string, value: string | number | boolean }> }>, palette?: Array<{ key: string, cssVar: string, label: string, defaultValue: string }> }>} */
 export const THEME_SWITCH_MANIFEST = {
-  editorial: {
-    name: 'Editorial',
-    summary: '现代杂志刊物风：原生适配暖纸白浅色纸刊与碳黑电影深色双模，严整对称双栏刊头与三栏长文阅读。',
-    settings: [
-      { key: 'EDITORIAL_HOME_BANNER_ENABLE', label: '首屏编辑导语卡片', type: 'boolean', defaultValue: true },
-      { key: 'EDITORIAL_HOME_TITLE', label: '首屏宣传标题', type: 'text', defaultValue: '在 AI 时代，重新构建输出。' },
-      { key: 'EDITORIAL_HOME_DESCRIPTION', label: '首屏宣传简介', type: 'text', defaultValue: '公开实验笔记、工具拆解与长期思考，按专题归档沉淀。' },
-      { key: 'EDITORIAL_HOME_BUTTON_TEXT', label: '首屏按钮文字', type: 'text', defaultValue: '了解更多' },
-      { key: 'EDITORIAL_HOME_BUTTON_URL', label: '首屏按钮链接', type: 'text', defaultValue: '/about' },
-      { key: 'EDITORIAL_MAIN_SITE_URL', label: '主站回链地址', type: 'text', defaultValue: 'https://tangly1024.com' },
-      { key: 'EDITORIAL_MAIN_SITE_LABEL', label: '主站回链名称', type: 'text', defaultValue: 'Tangly 主站' },
-      { key: 'EDITORIAL_POST_TITLE_ICON', label: '标题前显示 Notion 图标', type: 'boolean', defaultValue: false },
-      { key: 'EDITORIAL_HOME_HIDDEN_CATEGORY', label: '首页隐藏分类', type: 'text', defaultValue: '分享杂文' },
-      { key: 'EDITORIAL_RECOMMEND_POST_TAG', label: '推荐文章标签', type: 'text', defaultValue: '推荐' },
-      { key: 'EDITORIAL_RECOMMEND_POST_TITLE', label: '推荐区标题', type: 'text', defaultValue: '编辑推荐' }
-    ],
-    palette: [
-      { key: 'EDITORIAL_COLOR_PRIMARY', cssVar: '--editorial-color-primary', label: '主色', defaultValue: '#e54d16' },
-      { key: 'EDITORIAL_COLOR_BG', cssVar: '--editorial-color-bg', label: '页面背景', defaultValue: '#f7f6f3' },
-      { key: 'EDITORIAL_COLOR_CARD', cssVar: '--editorial-color-card', label: '卡片背景', defaultValue: '#ffffff' },
-      { key: 'EDITORIAL_COLOR_TEXT', cssVar: '--editorial-color-text', label: '主文字', defaultValue: '#141414' },
-      { key: 'EDITORIAL_COLOR_TEXT_SECONDARY', cssVar: '--editorial-color-text-secondary', label: '次级文字', defaultValue: '#5f5f5f' },
-      { key: 'EDITORIAL_COLOR_BORDER', cssVar: '--editorial-color-border', label: '边框', defaultValue: '#e4e2dc' },
-      { key: 'EDITORIAL_COLOR_PRIMARY_DARK', cssVar: '--editorial-color-primary-dark', label: '深色模式：主色', defaultValue: '#ff5a1f' },
-      { key: 'EDITORIAL_COLOR_BG_DARK', cssVar: '--editorial-color-bg-dark', label: '深色模式：页面背景', defaultValue: '#07070a' },
-      { key: 'EDITORIAL_COLOR_CARD_DARK', cssVar: '--editorial-color-card-dark', label: '深色模式：卡片背景', defaultValue: '#0e0f14' },
-      { key: 'EDITORIAL_COLOR_TEXT_DARK', cssVar: '--editorial-color-text-dark', label: '深色模式：主文字', defaultValue: '#f2f0eb' },
-      { key: 'EDITORIAL_COLOR_TEXT_SECONDARY_DARK', cssVar: '--editorial-color-text-secondary-dark', label: '深色模式：次级文字', defaultValue: '#9a968d' },
-      { key: 'EDITORIAL_COLOR_BORDER_DARK', cssVar: '--editorial-color-border-dark', label: '深色模式：边框', defaultValue: '#1f2028' }
-    ]
-  },
   endspace: {
     name: 'Endspace',
     summary: '轻工业终末风，侧栏导航、悬浮控件与加载动画。',
@@ -150,40 +119,23 @@ export const THEME_SWITCH_MANIFEST = {
   },
   opc: {
     name: 'Opc',
-    summary: '一人公司 AI 任务流水线主页：首屏任务单、四段流水线轨、带阶段状态的方向列表和公开记录。',
+    summary: '一人公司 AI 任务流水线入口，聚焦项目、产物和验收结果。',
     settings: [
-      { key: 'OPC_NAME', label: '顶部名称（留空时使用站点标题）', type: 'text', defaultValue: '' },
+      { key: 'OPC_NAME', label: '顶部名称', type: 'text', defaultValue: 'Tangly · 个人公司' },
       { key: 'OPC_KICKER', label: '首屏标签', type: 'text', defaultValue: '一人公司 / 独立开发者' },
-      { key: 'OPC_TITLE', label: '主标题（留空时使用作者名或站点标题）', type: 'text', defaultValue: '' },
+      { key: 'OPC_TITLE', label: '主标题', type: 'text', defaultValue: 'Tangly1024' },
       { key: 'OPC_SUBTITLE', label: '副标题', type: 'text', defaultValue: '一人公司的 AI 任务流水线实验室' },
       { key: 'OPC_DESCRIPTION', label: '主介绍', type: 'text', defaultValue: '我把 AI 当作能力入口，而不是模拟公司部门开会；用任务文件、产物路径和验收标准，运行内容、产品与交易实验。' },
-      { key: 'OPC_PRIMARY_TEXT', label: '主按钮文字', type: 'text', defaultValue: '查看正在进行的方向' },
-      { key: 'OPC_PRIMARY_URL', label: '主按钮链接', type: 'text', defaultValue: '#directions' },
-      { key: 'OPC_SECONDARY_TEXT', label: '副按钮文字', type: 'text', defaultValue: '浏览公开记录' },
-      { key: 'OPC_SECONDARY_URL', label: '副按钮链接', type: 'text', defaultValue: '#records' },
-      { key: 'OPC_STATUS_TEXT', label: '顶栏状态标签', type: 'text', defaultValue: '持续公开构建' },
-      { key: 'OPC_CARD_TITLE', label: '任务单-目标', type: 'text', defaultValue: '可验收的 AI 生产流水线' },
-      { key: 'OPC_CARD_DESCRIPTION', label: '任务单-口径', type: 'text', defaultValue: '每轮只推进一个最小可验证目标：先买或接入成熟方案，再复制成熟做法，最后才自研；执行 AI 只领取一张任务单，交付文件后结束。' },
-      { key: 'OPC_NOW_TITLE', label: '方向段标题', type: 'text', defaultValue: '最近正在做什么' },
-      { key: 'OPC_NOW_DESCRIPTION', label: '方向段说明 / 任务单-验收', type: 'text', defaultValue: '所有方向都按 ready、running、review、done 推进，只统计有效产物、验收结果和真实业务数据。' },
-      { key: 'OPC_NOW_ITEMS', label: '方向标签', type: 'text', defaultValue: '游戏,小说,短剧,工具产品,流量媒体,AI企业工作流,量化交易' },
-      { key: 'OPC_METHOD_TITLE', label: '方法段标题', type: 'text', defaultValue: '人是唯一的瓶颈，所以只做监督' },
-      { key: 'OPC_METHOD_DESCRIPTION', label: '方法段说明', type: 'text', defaultValue: 'AI 领取任务单并交付文件，人只在验收和方向修正时出现。所有轮次都留下可查的记录，返工不隐藏。' },
-      { key: 'OPC_RECORDS_TITLE', label: '记录段标题', type: 'text', defaultValue: '长期记录' },
-      { key: 'OPC_RECORDS_DESCRIPTION', label: '记录段说明', type: 'text', defaultValue: 'AI、产品、写作和一人公司实验的公开记录，按时间累积。' }
-    ]
-  },
-  tangly: {
-    name: 'Tangly',
-    summary: '暗色电影感海报首页：动态流体光影背景、逐字揭示、固定滚动问题叙事、横向实验长廊与大字思考清单。',
-    settings: [
-      { key: 'TANGLY_POSTER_KICKER', label: '首屏顶部标签', type: 'text', defaultValue: 'TANGLY · PUBLIC LAB · 2026' },
-      { key: 'TANGLY_POSTER_TITLE', label: '首屏主标题（支持 \\n 换行）', type: 'text', defaultValue: '在 AI 时代，\\n重新学习做事。' },
-      { key: 'TANGLY_POSTER_INTRO', label: '首屏说明', type: 'text', defaultValue: '一个普通开发者的公开实验室：用 AI 做产品、写内容、试错与复盘。' },
-      { key: 'TANGLY_POSTER_QUESTIONS', label: '我在想的问题（问题|说明，逗号分隔）', type: 'text', defaultValue: '' },
-      { key: 'TANGLY_POSTER_LAB_TITLE', label: '实验长廊标题', type: 'text', defaultValue: '实验进行中' },
-      { key: 'TANGLY_POSTER_WRITING_TITLE', label: '思考清单标题', type: 'text', defaultValue: '最近的思考' },
-      { key: 'TANGLY_POSTER_OUTRO_TITLE', label: '收尾大标题', type: 'text', defaultValue: '一起把实验做下去。' }
+      { key: 'OPC_PRIMARY_TEXT', label: '主按钮文字', type: 'text', defaultValue: '查看 NotionNext' },
+      { key: 'OPC_PRIMARY_URL', label: '主按钮链接', type: 'text', defaultValue: 'https://preview.tangly1024.com' },
+      { key: 'OPC_SECONDARY_TEXT', label: '副按钮文字', type: 'text', defaultValue: '阅读长期记录' },
+      { key: 'OPC_SECONDARY_URL', label: '副按钮链接', type: 'text', defaultValue: 'https://blog.tangly1024.com' },
+      { key: 'OPC_STATUS_TEXT', label: '状态标签', type: 'text', defaultValue: '持续公开构建' },
+      { key: 'OPC_CARD_TITLE', label: '卡片标题', type: 'text', defaultValue: '可验收的 AI 生产流水线' },
+      { key: 'OPC_CARD_DESCRIPTION', label: '卡片说明', type: 'text', defaultValue: '每轮只推进一个最小可验证目标：先买或接入成熟方案，再复制成熟做法，最后才自研；执行 AI 只领取一张任务单，交付文件后结束。' },
+      { key: 'OPC_NOW_TITLE', label: '近况标题', type: 'text', defaultValue: '最近正在做什么' },
+      { key: 'OPC_NOW_DESCRIPTION', label: '近况说明', type: 'text', defaultValue: '当前所有方向都按 ready、running、review、done 的流水线推进，只统计有效产物、验收结果和真实业务数据。' },
+      { key: 'OPC_NOW_ITEMS', label: '近况标签', type: 'text', defaultValue: '游戏,小说,短剧,工具产品,流量媒体,AI企业工作流,量化交易' }
     ]
   },
   plog: {
@@ -375,38 +327,12 @@ export const THEME_SWITCH_MANIFEST = {
       { key: 'THOUGHTLITE_COLOR_BORDER', cssVar: '--tl-border', label: '边框', defaultValue: '#e8e6e3' },
       { key: 'THOUGHTLITE_COLOR_ACCENT', cssVar: '--tl-accent', label: '强调色', defaultValue: '#2563eb' }
     ]
-  },
-  xuhome: {
-    name: 'XuHome',
-    summary: '新粗野主义博客主题，粗边框、偏移阴影、Hero 打字机与响应式导航。',
-    tier: 'free',
-    palette: [
-      { key: 'XUHOME_COLOR_PRIMARY', cssVar: '--xuhome-color-primary', label: '主色', defaultValue: '#0284c7' },
-      { key: 'XUHOME_COLOR_PRIMARY_HOVER', cssVar: '--xuhome-color-primary-hover', label: '主色 hover', defaultValue: '#0ea5e9' },
-      { key: 'XUHOME_COLOR_ACCENT', cssVar: '--xuhome-color-accent', label: '强调色', defaultValue: '#fde68a' },
-      { key: 'XUHOME_COLOR_BG', cssVar: '--xuhome-color-bg', label: '页面背景', defaultValue: '#faf8f5' },
-      { key: 'XUHOME_COLOR_CARD', cssVar: '--xuhome-color-card', label: '卡片背景', defaultValue: '#ffffff' },
-      { key: 'XUHOME_COLOR_TEXT', cssVar: '--xuhome-color-text', label: '主文字', defaultValue: '#0f172a' },
-      { key: 'XUHOME_COLOR_TEXT_SECONDARY', cssVar: '--xuhome-color-text-secondary', label: '次级文字', defaultValue: '#475569' },
-      { key: 'XUHOME_COLOR_BORDER', cssVar: '--xuhome-color-border', label: '边框', defaultValue: '#0284c7' },
-      { key: 'XUHOME_HERO_TITLE_COLOR', cssVar: '--xuhome-hero-title-color', label: '首屏标题颜色', defaultValue: '#0284c7' },
-      { key: 'XUHOME_HERO_BIO_COLOR', cssVar: '--xuhome-hero-bio-color', label: '首屏 Bio 颜色', defaultValue: '#475569' },
-      { key: 'XUHOME_COLOR_PRIMARY_DARK', cssVar: '--xuhome-color-primary-dark', label: '深色模式：主色', defaultValue: '#38bdf8' },
-      { key: 'XUHOME_COLOR_PRIMARY_HOVER_DARK', cssVar: '--xuhome-color-primary-hover-dark', label: '深色模式：主色 hover', defaultValue: '#7dd3fc' },
-      { key: 'XUHOME_COLOR_ACCENT_DARK', cssVar: '--xuhome-color-accent-dark', label: '深色模式：强调色', defaultValue: '#facc15' },
-      { key: 'XUHOME_COLOR_BG_DARK', cssVar: '--xuhome-color-bg-dark', label: '深色模式：页面背景', defaultValue: '#0b1120' },
-      { key: 'XUHOME_COLOR_CARD_DARK', cssVar: '--xuhome-color-card-dark', label: '深色模式：卡片背景', defaultValue: '#172033' },
-      { key: 'XUHOME_COLOR_TEXT_DARK', cssVar: '--xuhome-color-text-dark', label: '深色模式：主文字', defaultValue: '#f8fafc' },
-      { key: 'XUHOME_COLOR_TEXT_SECONDARY_DARK', cssVar: '--xuhome-color-text-secondary-dark', label: '深色模式：次级文字', defaultValue: '#cbd5e1' },
-      { key: 'XUHOME_COLOR_BORDER_DARK', cssVar: '--xuhome-color-border-dark', label: '深色模式：边框', defaultValue: '#38bdf8' }
-    ]
   }
 }
 
 const THEME_CONFIGS = {
   claude: claudeConfig,
   commerce: commerceConfig,
-  editorial: editorialConfig,
   endspace: endspaceConfig,
   example: exampleConfig,
   fukasawa: fukasawaConfig,
@@ -430,8 +356,7 @@ const THEME_CONFIGS = {
   simple: simpleConfig,
   starter: starterConfig,
   thoughtlite: thoughtliteConfig,
-  typography: typographyConfig,
-  xuhome: xuhomeConfig
+  typography: typographyConfig
 }
 
 function inferThemeSettings(themeId, manualSettings = []) {
@@ -440,7 +365,7 @@ function inferThemeSettings(themeId, manualSettings = []) {
   return Object.entries(config)
     .filter(([key, value]) => {
       if (manualKeys.has(key)) return false
-      if (/_COLOR(?:_|$)|_THEME_COLOR(?:_|$)/.test(key)) return false
+      if (/_COLOR_|_THEME_COLOR/.test(key)) return false
       return ['boolean', 'string', 'number'].includes(typeof value)
     })
     .map(([key, value]) => normalizeSetting({
@@ -649,7 +574,6 @@ export function formatThemeId(id) {
 }
 import claudeConfig from '@/themes/claude/config'
 import commerceConfig from '@/themes/commerce/config'
-import editorialConfig from '@/themes/editorial/config'
 import endspaceConfig from '@/themes/endspace/config'
 import exampleConfig from '@/themes/example/config'
 import fukasawaConfig from '@/themes/fukasawa/config'
@@ -675,4 +599,3 @@ import simpleConfig from '@/themes/simple/config'
 import starterConfig from '@/themes/starter/config'
 import thoughtliteConfig from '@/themes/thoughtlite/config'
 import typographyConfig from '@/themes/typography/config'
-import xuhomeConfig from '@/themes/xuhome/config'

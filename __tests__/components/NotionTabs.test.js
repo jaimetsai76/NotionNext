@@ -119,12 +119,7 @@ describe('NotionTabs', () => {
     expect(screen.getByTestId('rendered-second-body')).toHaveTextContent(
       'Second body'
     )
-    expect(screen.getByTestId('rendered-first-body')).toBeInTheDocument()
-    expect(
-      screen
-        .getByTestId('rendered-first-body')
-        .closest('[role="tabpanel"]')
-    ).toHaveAttribute('hidden')
+    expect(screen.queryByTestId('rendered-first-body')).not.toBeInTheDocument()
   })
 
   it('flattens rich text labels to plain text', () => {

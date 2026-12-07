@@ -18,20 +18,6 @@ const DEFAULT_DARK = {
 
 const THEME_COLOR_DEFAULTS = {
   commerce: { PRIMARY: '#D2232A', BG: '#f5f5f5' },
-  editorial: {
-    PRIMARY: '#e54d16',
-    BG: '#f7f6f3',
-    CARD: '#ffffff',
-    TEXT: '#141414',
-    TEXT_SECONDARY: '#5f5f5f',
-    BORDER: '#e4e2dc',
-    PRIMARY_DARK: '#ff5a1f',
-    BG_DARK: '#07070a',
-    CARD_DARK: '#0e0f14',
-    TEXT_DARK: '#f2f0eb',
-    TEXT_SECONDARY_DARK: '#9a968d',
-    BORDER_DARK: '#1f2028'
-  },
   endspace: {
     PRIMARY: '#FBFB45',
     BG: '#fafafa',
@@ -90,7 +76,7 @@ const THEME_COLOR_DEFAULTS = {
     BG: '#f8fafc',
     CARD: '#ffffff',
     TEXT: '#111827',
-    TEXT_SECONDARY: '#556070',
+    TEXT_SECONDARY: '#64748b',
     BORDER: '#e2e8f0',
     PRIMARY_DARK: '#60a5fa',
     BG_DARK: '#020617',
@@ -101,20 +87,7 @@ const THEME_COLOR_DEFAULTS = {
   },
   photo: { PRIMARY: '#2563eb', PRIMARY_DARK: '#ca8a04' },
   plog: { PRIMARY: '#1d4ed8' },
-  proxio: {
-    PRIMARY: '#3758f9',
-    PRIMARY_DARK: '#3758f9',
-    BG: '#ffffff',
-    CARD: '#ffffff',
-    TEXT: '#111827',
-    TEXT_SECONDARY: '#637381',
-    BORDER: '#e5e7eb',
-    BG_DARK: '#121212',
-    CARD_DARK: '#181818',
-    TEXT_DARK: '#f3f4f6',
-    TEXT_SECONDARY_DARK: '#9ca3af',
-    BORDER_DARK: '#333333'
-  },
+  proxio: { PRIMARY: '#3758f9', BG: '#ffffff', BG_DARK: '#121212' },
   simple: { PRIMARY: '#dd3333', TEXT: '#111827' },
   starter: { PRIMARY: '#3758f9', PRIMARY_DARK: '#3758f9', BG_DARK: '#111928' },
   thoughtlite: {

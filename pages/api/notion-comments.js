@@ -10,11 +10,7 @@ import {
 
 const databaseId = process.env.NOTION_COMMENT_DATABASE_ID
 const token = process.env.NOTION_TOKEN
-const anonymousMode = process.env.NEXT_PUBLIC_COMMENT_NOTION_ANONYMOUS === 'true'
-const requireApproval =
-  process.env.NOTION_COMMENT_REQUIRE_APPROVAL === undefined
-    ? anonymousMode
-    : process.env.NOTION_COMMENT_REQUIRE_APPROVAL === 'true'
+const requireApproval = process.env.NOTION_COMMENT_REQUIRE_APPROVAL === 'true'
 const rateWindowMs = 60 * 1000
 const rateLimit = Number(process.env.NOTION_COMMENT_RATE_LIMIT || 5)
 const ipHits = new Map()
@@ -118,9 +114,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method Not Allowed' })
   }
 
-  const validation = validateCommentPayload(req.body, {
-    anonymous: anonymousMode
-  })
+  const validation = validateCommentPayload(req.body)
   if (!validation.ok) {
     return res.status(400).json({ error: validation.error })
   }
@@ -137,9 +131,6 @@ export default async function handler(req, res) {
     }
 
     const properties = await getDatabaseProperties(notion)
-    if (requireApproval && !hasProperty(properties, 'Status', 'select')) {
-      throw new Error('Comment approval requires a Status select property')
-    }
     const { postId, content, author, nickname, parentId } = validation.value
     const level = (await getParentLevel(notion, parentId, postId)) + 1
     const status = requireApproval ? 'Pending' : PUBLIC_COMMENT_STATUS
@@ -149,17 +140,17 @@ export default async function handler(req, res) {
         rich_text: parentId ? [{ text: { content: parentId } }] : []
       },
       Content: { rich_text: [{ text: { content } }] },
-      Level: { number: level }
+      Author: { email: author },
+      Level: { number: level },
+      IpAddress: {
+        rich_text: [{ text: { content: ip } }]
+      }
     }
 
-    if (!anonymousMode) {
-      pageProperties.Author = { email: author }
-      pageProperties.IpAddress = { rich_text: [{ text: { content: ip } }] }
-    }
     if (nickname && hasProperty(properties, 'Nickname', 'rich_text')) {
       pageProperties.Nickname = { rich_text: [{ text: { content: nickname } }] }
     }
-    if (!anonymousMode && hasProperty(properties, 'EmailHash', 'rich_text')) {
+    if (hasProperty(properties, 'EmailHash', 'rich_text')) {
       pageProperties.EmailHash = {
         rich_text: [{ text: { content: hashEmail(author) } }]
       }
@@ -170,7 +161,7 @@ export default async function handler(req, res) {
     if (hasProperty(properties, 'CreatedAt', 'date')) {
       pageProperties.CreatedAt = { date: { start: new Date().toISOString() } }
     }
-    if (!anonymousMode && hasProperty(properties, 'UserAgent', 'rich_text')) {
+    if (hasProperty(properties, 'UserAgent', 'rich_text')) {
       pageProperties.UserAgent = {
         rich_text: [
           { text: { content: String(req.headers['user-agent'] || '') } }

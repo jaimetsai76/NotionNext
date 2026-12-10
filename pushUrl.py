@@ -1,96 +1,176 @@
+import argparse
 import random
-import re
-import ssl
-import time
+import sys
+import xml.etree.ElementTree as ET
 
 import requests
-import argparse
-
-ssl._create_default_https_context = ssl._create_unverified_context
 
 
-# 每日推送限额，可根据实际情况修改
+# Daily URL submission cap. Keep this at or below each provider's current quota.
 QUOTA = 100
+REQUEST_TIMEOUT = 30
+USER_AGENT = "JaimeTsai-URL-Submitter/1.0"
 
 
 def parse_sitemap(site):
-    site = f'{site}/sitemap.xml'
-    try:
-        result = requests.get(site)
-        big = re.findall('<loc>(.*?)</loc>', result.content.decode('utf-8'), re.S)
-        return list(big)
-    except:
-        print('请检查你的url是否有误。')
-        print('正确的应是完整的域名，包含https://，且不包含‘sitemap.xml’, 如下所示：')
-        print('正确的示例: https://ghlcode.cn')
-        print('详情参见: https://ghlcode.cn/fe032806-5362-4d82-b746-a0b26ce8b9d9')
+    """Fetch and parse the site's sitemap, returning every URL in its <loc> elements."""
+    sitemap_url = f"{site.rstrip('/')}/sitemap.xml"
+    response = requests.get(
+        sitemap_url,
+        headers={"User-Agent": USER_AGENT},
+        timeout=REQUEST_TIMEOUT,
+    )
+    response.raise_for_status()
 
+    try:
+        root = ET.fromstring(response.content)
+    except ET.ParseError as exc:
+        raise RuntimeError(f"Sitemap XML could not be parsed: {exc}") from exc
+
+    # The wildcard namespace form works with the standard sitemap XML namespace.
+    urls = [
+        node.text.strip()
+        for node in root.findall(".//{*}loc")
+        if node.text and node.text.strip()
+    ]
+    if not urls:
+        raise RuntimeError(f"No <loc> URLs were found in {sitemap_url}")
+
+    return urls
 
 
 def push_to_bing(site, urls, api_key):
-    endpoint = f"https://ssl.bing.com/webmaster/api.svc/json/SubmitUrlbatch?apikey={api_key}"
+    endpoint = (
+        "https://ssl.bing.com/webmaster/api.svc/json/"
+        f"SubmitUrlbatch?apikey={api_key}"
+    )
+    payload = {"siteUrl": site, "urlList": urls}
 
-    payload = {
-        "siteUrl": site,
-        "urlList": urls
-    }
+    response = requests.post(
+        endpoint,
+        json=payload,
+        timeout=REQUEST_TIMEOUT,
+        headers={"User-Agent": USER_AGENT},
+    )
+    response.raise_for_status()
 
+    # The documented Bing JSON endpoint may return {"d": null}.
+    # A non-2xx response is treated as a real workflow failure.
     try:
-        response = requests.post(endpoint, json=payload)
         result = response.json()
-        if response.status_code == 200:
-            print("成功推送到Bing.")
-        elif "ErrorCode" in result:
-            print("推送到Bing出现错误，错误信息为：", result["Message"])
-    except Exception as e:
-        print("An error occurred:", e)
+    except ValueError:
+        result = None
+
+    if isinstance(result, dict) and "ErrorCode" in result:
+        raise RuntimeError(
+            f"Bing rejected the submission: "
+            f"{result.get('Message', result.get('ErrorCode'))}"
+        )
+
+    print(f"Bing accepted the batch request (HTTP {response.status_code}).")
+    if result is not None:
+        print(f"Bing response: {result}")
 
 
 def push_to_baidu(site, urls, token):
+    # Keep the endpoint compatible with Baidu's documented link-submission API.
     api_url = f"http://data.zz.baidu.com/urls?site={site}&token={token}"
-
     payload = "\n".join(urls)
-    headers = {"Content-Type": "text/plain"}
+    headers = {
+        "Content-Type": "text/plain",
+        "User-Agent": USER_AGENT,
+    }
+
+    response = requests.post(
+        api_url,
+        data=payload,
+        headers=headers,
+        timeout=REQUEST_TIMEOUT,
+    )
+    response.raise_for_status()
 
     try:
-        response = requests.post(api_url, data=payload, headers=headers)
         result = response.json()
-        if "success" in result and result["success"]:
-            print("成功推送到百度.")
-        elif "error" in result:
-            print("推送到百度出现错误，错误信息为：", result["message"])
-        else:
-            print("Unknown response from Baidu:", result)
-    except Exception as e:
-        print("An error occurred:", e)
+    except ValueError as exc:
+        raise RuntimeError("Baidu returned a non-JSON response.") from exc
+
+    if not isinstance(result, dict):
+        raise RuntimeError(f"Unexpected Baidu response: {result!r}")
+
+    if "error" in result:
+        raise RuntimeError(
+            f"Baidu rejected the submission: "
+            f"{result.get('message', result.get('error'))}"
+        )
+
+    if "success" not in result:
+        raise RuntimeError(f"Unexpected Baidu response: {result}")
+
+    print(
+        "Baidu responded successfully: "
+        f"accepted={result.get('success')}, "
+        f"remaining_quota={result.get('remain', 'not reported')}."
+    )
 
 
-if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='parse sitemap')
-    parser.add_argument('--url', type=str, default=None, help='The url of your website')
-    parser.add_argument('--bing_api_key', type=str, default=None, help='your bing api key')
-    parser.add_argument('--baidu_token', type=str, default=None, help='Your baidu push token')
+def main():
+    parser = argparse.ArgumentParser(description="Submit sitemap URLs to search engines.")
+    parser.add_argument("--url", required=True, help="Website root URL, e.g. https://jaimetsai.com")
+    parser.add_argument("--bing_api_key", default="", help="Bing Webmaster API key")
+    parser.add_argument("--baidu_token", default="", help="Baidu link-submission token")
     args = parser.parse_args()
 
-    # 获取当前的时间戳作为随机种子
-    current_timestamp = int(time.time())
-    random.seed(current_timestamp)
+    site = args.url.strip().rstrip("/")
+    if not site.startswith(("https://", "http://")):
+        parser.error("--url must begin with https:// or http://")
 
-    if args.url:
-        # 解析urls
-        urls = parse_sitemap(args.url)
-        if urls is not None:
-            # 判断当前urls数量是否超过额度，若超过则取当日最大值，默认为100，可根据实际情况修改
-            if len(urls) > QUOTA:
-                urls = random.sample(urls, QUOTA)
-            # 推送bing
-            if args.bing_api_key:
-                print('正在推送至必应，请稍后……')
-                push_to_bing(args.url, urls, args.bing_api_key)
-            # 推送百度
-            if args.baidu_token:
-                print('正在推送至百度，请稍后……')
-                push_to_baidu(args.url, urls, args.baidu_token)
-    else:
-        print('请前往 Github Action Secrets 配置 URL')
-        print('详情参见: https://ghlcode.cn/fe032806-5362-4d82-b746-a0b26ce8b9d9')
+    # Validate and read the sitemap even when credentials are not set.
+    urls = parse_sitemap(site)
+    print(f"Sitemap OK: found {len(urls)} URLs at {site}/sitemap.xml")
+
+    if len(urls) > QUOTA:
+        urls = random.sample(urls, QUOTA)
+        print(f"Daily cap applied: selected {len(urls)} URLs.")
+
+    providers = []
+    if args.baidu_token:
+        providers.append("Baidu")
+    if args.bing_api_key:
+        providers.append("Bing")
+
+    if not providers:
+        message = (
+            "Sitemap is reachable, but neither BAIDU_TOKEN nor BING_API_KEY "
+            "is configured. No URLs were submitted."
+        )
+        print(f"::warning::{message}")
+        print(message)
+        return 0
+
+    failures = []
+
+    if args.baidu_token:
+        try:
+            print("Submitting URLs to Baidu...")
+            push_to_baidu(site, urls, args.baidu_token)
+        except Exception as exc:
+            failures.append(f"Baidu: {str(exc).replace(args.baidu_token, '[redacted]')}")
+
+    if args.bing_api_key:
+        try:
+            print("Submitting URLs to Bing...")
+            push_to_bing(site, urls, args.bing_api_key)
+        except Exception as exc:
+            failures.append(f"Bing: {str(exc).replace(args.bing_api_key, '[redacted]')}")
+
+    if failures:
+        for failure in failures:
+            print(f"::error::{failure}")
+        return 1
+
+    print(f"Submission requests completed for: {', '.join(providers)}.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

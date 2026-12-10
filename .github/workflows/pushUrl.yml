@@ -21,7 +21,7 @@ on:
 
 jobs:
   bot:
-    runs-on: ubuntu-latest # 运行环境为最新版的Ubuntu
+    runs-on: ubuntu-24.04 # 使用兼容 Python 3.8 的 Ubuntu 环境
     steps:
       - name: 'Checkout codes' # 步骤一，获取仓库代码
         uses: actions/checkout@v7

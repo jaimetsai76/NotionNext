@@ -2,6 +2,7 @@ import argparse
 import random
 import sys
 import xml.etree.ElementTree as ET
+from urllib.parse import urlsplit
 
 import requests
 
@@ -74,7 +75,10 @@ def push_to_bing(site, urls, api_key):
 
 def push_to_baidu(site, urls, token):
     # Keep the endpoint compatible with Baidu's documented link-submission API.
-    api_url = f"http://data.zz.baidu.com/urls?site={site}&token={token}"
+    site_host = urlsplit(site).netloc
+    if not site_host:
+        raise ValueError(f"Could not extract hostname from site URL: {site}")
+    api_url = f"http://data.zz.baidu.com/urls?site={site_host}&token={token}"
     payload = "\n".join(urls)
     headers = {
         "Content-Type": "text/plain",

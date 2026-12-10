@@ -3,8 +3,6 @@ name: pushUrl
 # 每天北京时间 07:00 自动运行；也可以在 Actions 页面手动运行。
 # 不再绑定 push 事件，避免每次代码提交都重复启动搜索引擎推送。
 on:
-  schedule:
-    - cron: '0 23 * * *'
   workflow_dispatch:
 
 concurrency:

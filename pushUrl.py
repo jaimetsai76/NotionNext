@@ -154,14 +154,14 @@ def main():
             print("Submitting URLs to Baidu...")
             push_to_baidu(site, urls, args.baidu_token)
         except Exception as exc:
-            failures.append(f"Baidu: {exc}")
+            failures.append(f"Baidu: {str(exc).replace(args.baidu_token, '[redacted]')}")
 
     if args.bing_api_key:
         try:
             print("Submitting URLs to Bing...")
             push_to_bing(site, urls, args.bing_api_key)
         except Exception as exc:
-            failures.append(f"Bing: {exc}")
+            failures.append(f"Bing: {str(exc).replace(args.bing_api_key, '[redacted]')}")
 
     if failures:
         for failure in failures:
